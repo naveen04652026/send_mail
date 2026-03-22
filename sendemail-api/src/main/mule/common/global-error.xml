@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	<error-handler name="Global-Error_Handler">
+	 <on-error-propagate type="APIKIT:BAD_REQUEST">
+                <ee:transform doc:name="Map Error Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"message" : "Bad request",
+	"code" : 400
+}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[400]]></ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+			<flow-ref doc:name="Global Error mapping" doc:id="e7c36a04-f952-408f-bfd7-76288e048fbd" name="global-error-mapping-flow" />
+            
+</on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Map Error Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"message" : "Resource not found",
+	"code" : 404
+}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[404]]></ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+			<flow-ref doc:name="Global Error mapping" doc:id="5f561666-36de-444d-9930-6a49140f74db" name="global-error-mapping-flow" />
+            
+</on-error-propagate>
+            <on-error-propagate type="APIKIT:METHOD_NOT_ALLOWED">
+                <ee:transform doc:name="Map Error Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"message" : "Method not allowed",
+	"code" : 405
+}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[405]]></ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+			<flow-ref doc:name="Global Error mapping" doc:id="7300a5af-a098-466e-b85c-5a44583a5324" name="global-error-mapping-flow" />
+            
+</on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_ACCEPTABLE">
+                <ee:transform doc:name="Map Error Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{ 
+	"message" : "Not acceptable",
+	"code" : 406
+}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[406]]></ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+			<flow-ref doc:name="Global Error mapping" doc:id="03a204e0-f1b4-400e-8e44-00cde687318e" name="global-error-mapping-flow" />
+            
+</on-error-propagate>
+            <on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+                <ee:transform doc:name="Map Error Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"message" : "Unsupported media type",
+	"code" : 415
+}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[415]]></ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+			<flow-ref doc:name="Global Error mapping" doc:id="0abd2013-bcbd-4532-a13f-ae80539b82ea" name="global-error-mapping-flow" />
+            
+</on-error-propagate>
+			<on-error-propagate type="APIKIT:NOT_IMPLEMENTED">
+                <ee:transform doc:name="Map Error Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"message" : "Not Implemented",
+	"code" : 501
+}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[501]]></ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+			<flow-ref doc:name="Global Error mapping" doc:id="cac4580d-48c4-437d-b624-bdc571e626a1" name="global-error-mapping-flow" />
+            
+</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="c9371866-858d-42e3-96a7-f0e4f9010f43" type="ANY">
+			<ee:transform doc:name="Map Error Message" doc:id="f2872623-1a2f-4751-b2b4-d3eccb6b0c44" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	message : "Internal Server Error, Issue while connecting with external systems",
+	code:  500
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+			<flow-ref doc:name="Global Error mapping" doc:id="b9ccb6d4-fe2a-4b61-9e94-ca7fb5bc27f4" name="global-error-mapping-flow"/>
+		</on-error-propagate>
+        
+
+</error-handler>
+	<sub-flow name="global-error-mapping-flow" doc:id="c0ae3fd9-f0ad-4971-b27d-ac6bf5b4bca5" >
+		<logger level="ERROR" doc:name="Logger" doc:id="0f0e49cb-48b6-4262-bb4d-d1344cd859f4" message="Error Log For Transaction ID  #[vars.transactionId] #[error.errorType]#[error.description]"/>
+		<ee:transform doc:name="Map Final error Payload" doc:id="a5967494-94d6-48a3-9b35-f0b04714642b" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"message" : payload.message,
+	"code": payload.code,
+	"transactionId": correlationId,
+	"error": {
+		"type": error.error.identifier,
+		"details": error.description
+	
+}
+}
+]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="httpStatus" ><![CDATA[payload.code]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+	</sub-flow>
+	
+	
+</mule>

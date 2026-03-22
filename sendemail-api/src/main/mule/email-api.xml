@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
+    <apikit:config name="email-api-config" api="email-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+    <flow name="email-api-main">
+        <http:listener path="/api/*" config-ref="HTTP_Listener_config">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body><![CDATA[#[payload]]]></http:body>
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:error-response>
+        </http:listener>
+        <logger level="INFO" doc:name="Start Logger" doc:id="7ae7ffdf-8eb2-4c61-86ac-36f74f8803fc" message="Main Flow Start logger"/>
+		<apikit:router config-ref="email-api-config" />
+        <logger level="INFO" doc:name="End Logger" doc:id="dd775bdc-c16f-4db0-a1e7-cab3450afcd5" message="Main Flow End Logger"/>
+		<error-handler ref="Global-Error_Handler">
+           
+        </error-handler>
+    </flow>
+    <flow name="email-api-console">
+        <http:listener path="/console/*" config-ref="HTTP_Listener_config">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body><![CDATA[#[payload]]]></http:body>
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:error-response>
+        </http:listener>
+		<logger level="INFO" doc:name="Start Logger" doc:id="036d7ce9-a64b-40f8-8725-b21d0cf67191" message="Main Flow Start logger" />
+		<apikit:console config-ref="email-api-config" />
+		<logger level="INFO" doc:name="End Logger" doc:id="84e7c056-d4bd-4d67-9ae6-12beb86d39a4" message="Main Flow End Logger" />
+		<error-handler ref="Global-Error_Handler" />
+    </flow>
+    <flow name="post:\notifications:application\json:email-api-config">
+		<ee:transform doc:name="Transform Message" doc:id="413a74cf-41e8-4b3e-a3e4-f99e47aa7218" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="email" ><![CDATA[%dw 2.0
+output application/json
+---
+payload.email]]></ee:set-variable>
+				<ee:set-variable variableName="subject" ><![CDATA[%dw 2.0
+output application/json
+---
+payload.subject]]></ee:set-variable>
+				<ee:set-variable variableName="body" ><![CDATA[%dw 2.0
+output application/java
+---
+payload.body]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="Flow Reference" doc:id="96d18528-57f9-4047-90ac-8111c62ba9e8" name="sendemail-apiFlow"/>
+    </flow>
+</mule>
